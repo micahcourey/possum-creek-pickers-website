@@ -1,56 +1,128 @@
 ---
 import { shows } from '../data/shows';
+
+const now = new Date();
+const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+const upcomingShows = shows
+  .filter((show) => show.isoDate >= todayIso && show.status !== 'Past Show')
+  .sort((a, b) => a.isoDate.localeCompare(b.isoDate));
+
+const pastShows = shows
+  .filter((show) => show.isoDate < todayIso || show.status === 'Past Show')
+  .sort((a, b) => b.isoDate.localeCompare(a.isoDate));
 ---
 
 <section class="section shows-section" id="shows">
   <div class="container">
     <div class="section-header text-center">
       <span class="badge badge-amber">Live Performances</span>
-      <h2 class="section-title gradient-text">Upcoming Tour Dates</h2>
+      <h2 class="section-title gradient-text">Tour Dates &amp; Live Shows</h2>
       <p class="section-subtitle">
-        Catch Possum Creek Pickers live on stage. More dates being added weekly across Tennessee and the Southeast!
+        Catch Possum Creek Pickers live on stage across Tennessee and the Southeast, or browse our recent performances below.
       </p>
     </div>
 
-    {shows.length > 0 ? (
-      <div class="shows-list">
-        {shows.map((show) => (
-          <div class="glass-card show-card">
-            <div class="show-date-badge">
-              <span class="show-month">{show.formattedDate.month}</span>
-              <span class="show-day">{show.formattedDate.day}</span>
-              <span class="show-year">{show.formattedDate.year}</span>
-            </div>
+    <!-- Upcoming Shows -->
+    {upcomingShows.length > 0 ? (
+      <div class="shows-group">
+        <div class="shows-group-header">
+          <h3 class="shows-group-title">Upcoming Shows</h3>
+          <span class="shows-count-pill">{upcomingShows.length} {upcomingShows.length === 1 ? 'Show' : 'Shows'}</span>
+        </div>
 
-            <div class="show-details">
-              <div class="show-meta-top">
-                <span class="show-status-badge">{show.status || "Upcoming"}</span>
-                {show.formattedDate.dayOfWeek && (
-                  <span class="show-dow">{show.formattedDate.dayOfWeek}</span>
-                )}
-                {show.time && <span class="show-time">• {show.time}</span>}
-              </div>
-              <h3 class="show-venue">{show.venue}</h3>
-              <p class="show-location">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                {show.city}, {show.state}
-                {show.notes && <span class="show-notes"> — {show.notes}</span>}
-              </p>
-            </div>
+        <div class="shows-list">
+          {upcomingShows.map((show) => (
+            <div class="glass-card show-card">
+              <time class="show-date-badge" datetime={show.isoDate}>
+                <span class="show-month">{show.formattedDate.month}</span>
+                <span class="show-day">{show.formattedDate.day}</span>
+                <span class="show-year">{show.formattedDate.year}</span>
+              </time>
 
-            {show.ticketUrl && (
-              <div class="show-actions">
-                <a href={show.ticketUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-                  Get Tickets
-                </a>
+              <div class="show-details">
+                <div class="show-meta-top">
+                  <span class="show-status-badge">{show.status || "Upcoming"}</span>
+                  {show.formattedDate.dayOfWeek && (
+                    <span class="show-dow">{show.formattedDate.dayOfWeek}</span>
+                  )}
+                  {show.time && <span class="show-time">• {show.time}</span>}
+                </div>
+                <h4 class="show-venue">{show.venue}</h4>
+                <p class="show-location">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  {show.city}, {show.state}
+                  {show.notes && <span class="show-notes"> — {show.notes}</span>}
+                </p>
               </div>
-            )}
-          </div>
-        ))}
+
+              {show.ticketUrl && (
+                <div class="show-actions">
+                  <a href={show.ticketUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                    Get Tickets
+                  </a>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
     ) : (
       <div class="glass-card tour-coming-card">
-        <p class="text-center">New tour dates dropping soon! Follow @possumcreekpickers on Instagram for live announcements.</p>
+        <p class="text-center">
+          New upcoming tour dates dropping soon! Follow{' '}
+          <a href="https://www.instagram.com/possumcreekpickers" target="_blank" rel="noopener noreferrer" class="inline-insta-link">
+            @possumcreekpickers
+          </a>{' '}
+          on Instagram for live announcements, or browse our recent gigs below.
+        </p>
+      </div>
+    )}
+
+    <!-- Past Shows -->
+    {pastShows.length > 0 && (
+      <div class="shows-group past-shows-group">
+        <div class="shows-group-header">
+          <h3 class="shows-group-title">Past Shows</h3>
+          <span class="shows-count-pill shows-count-pill-muted">{pastShows.length} {pastShows.length === 1 ? 'Show' : 'Shows'}</span>
+        </div>
+
+        <div class="shows-list past-shows-list">
+          {pastShows.map((show) => {
+            const label = show.status && show.status !== 'Upcoming' ? show.status : 'Past Show';
+            const badgeClass =
+              label === 'Festival'
+                ? 'show-status-badge'
+                : label === 'Private Event'
+                  ? 'show-status-badge show-status-private'
+                  : 'show-status-badge show-status-past';
+            return (
+              <div class="glass-card show-card past-show-card">
+                <time class="show-date-badge past-date-badge" datetime={show.isoDate}>
+                  <span class="show-month">{show.formattedDate.month}</span>
+                  <span class="show-day">{show.formattedDate.day}</span>
+                  <span class="show-year">{show.formattedDate.year}</span>
+                </time>
+
+                <div class="show-details">
+                  <div class="show-meta-top">
+                    <span class={badgeClass}>{label}</span>
+                    {show.formattedDate.dayOfWeek && (
+                      <span class="show-dow">{show.formattedDate.dayOfWeek}</span>
+                    )}
+                    {show.time && <span class="show-time">• {show.time}</span>}
+                  </div>
+                  <h4 class="show-venue">{show.venue}</h4>
+                  <p class="show-location">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    {show.city}, {show.state}
+                    {show.notes && <span class="show-notes"> — {show.notes}</span>}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     )}
 
@@ -82,12 +154,82 @@ import { shows } from '../data/shows';
     gap: 1rem;
   }
 
+  .shows-group {
+    width: 100%;
+    margin-bottom: 2.5rem;
+  }
+
+  .shows-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid rgba(27, 67, 44, 0.16);
+  }
+
+  .shows-group-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--forest-green);
+    margin: 0;
+  }
+
+  .shows-count-pill {
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--forest-green);
+    background: rgba(27, 67, 44, 0.1);
+    border: 1px solid rgba(27, 67, 44, 0.22);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+  }
+
+  .shows-count-pill-muted {
+    color: var(--text-muted);
+    background: rgba(27, 67, 44, 0.06);
+    border-color: rgba(27, 67, 44, 0.16);
+  }
+
+  .tour-coming-card {
+    width: 100%;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2.5rem;
+    border-color: rgba(27, 67, 44, 0.2);
+    background: rgba(255, 253, 248, 0.85);
+  }
+
+  .tour-coming-card p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .inline-insta-link {
+    color: var(--forest-green);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .inline-insta-link:hover {
+    color: var(--burgundy-red);
+  }
+
   .shows-list {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
     width: 100%;
-    margin-bottom: 2.5rem;
+  }
+
+  .past-shows-list {
+    gap: 0.9rem;
   }
 
   .show-card {
@@ -98,6 +240,12 @@ import { shows } from '../data/shows';
     width: 100%;
     border-color: rgba(27, 67, 44, 0.2);
     transition: all 0.25s ease;
+  }
+
+  .past-show-card {
+    padding: 1.25rem 1.75rem;
+    gap: 1.5rem;
+    border-color: rgba(27, 67, 44, 0.15);
   }
 
   .show-card:hover {
@@ -119,6 +267,15 @@ import { shows } from '../data/shows';
     box-shadow: 0 4px 15px rgba(27, 67, 44, 0.2);
   }
 
+  .past-date-badge {
+    background: rgba(27, 67, 44, 0.09);
+    color: var(--forest-green);
+    border: 1px solid rgba(27, 67, 44, 0.2);
+    box-shadow: none;
+    padding: 0.6rem 1.1rem;
+    min-width: 84px;
+  }
+
   .show-month {
     font-size: 0.8rem;
     font-weight: 800;
@@ -130,6 +287,10 @@ import { shows } from '../data/shows';
     font-weight: 900;
     line-height: 1;
     margin: 0.15rem 0;
+  }
+
+  .past-date-badge .show-day {
+    font-size: 1.5rem;
   }
 
   .show-year {
@@ -150,6 +311,7 @@ import { shows } from '../data/shows';
     gap: 0.6rem;
     font-size: 0.85rem;
     color: var(--text-muted);
+    flex-wrap: wrap;
   }
 
   .show-status-badge {
@@ -160,6 +322,16 @@ import { shows } from '../data/shows';
     padding: 0.2rem 0.55rem;
     border-radius: 4px;
     text-transform: uppercase;
+  }
+
+  .show-status-private {
+    background: rgba(27, 67, 44, 0.1);
+    color: var(--forest-green);
+  }
+
+  .show-status-past {
+    background: rgba(62, 40, 26, 0.09);
+    color: var(--text-muted);
   }
 
   .show-dow {
@@ -174,6 +346,10 @@ import { shows } from '../data/shows';
     margin: 0;
   }
 
+  .past-show-card .show-venue {
+    font-size: 1.25rem;
+  }
+
   .show-location {
     display: flex;
     align-items: center;
@@ -181,10 +357,12 @@ import { shows } from '../data/shows';
     color: var(--text-muted);
     font-size: 0.95rem;
     margin: 0;
+    flex-wrap: wrap;
   }
 
   .show-location svg {
     color: var(--forest-green);
+    flex-shrink: 0;
   }
 
   .show-notes {
