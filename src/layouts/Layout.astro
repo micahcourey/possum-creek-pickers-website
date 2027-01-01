@@ -2,6 +2,7 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
+import { shows } from '../data/shows';
 
 export interface Props {
   title: string;
@@ -19,6 +20,23 @@ const rawPath = Astro.url.pathname.replace(/\/$/, "");
 const canonicalPath = rawPath === "" ? "/" : rawPath;
 const canonicalURL = new URL(canonicalPath, Astro.site || "https://possumcreekpickers.com");
 const ogImageURL = new URL(image, Astro.site || "https://possumcreekpickers.com").href;
+
+const publicShowEvents = shows
+  .filter((show) => show.status !== "Private Event")
+  .map((show) => ({
+    "@type": "MusicEvent",
+    "name": `Possum Creek Pickers at ${show.venue}`,
+    "startDate": show.isoDate,
+    "location": {
+      "@type": "Place",
+      "name": show.venue,
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": show.city,
+        "addressRegion": show.state
+      }
+    }
+  }));
 
 const jsonLdSchema = JSON.stringify({
   "@context": "https://schema.org",
@@ -63,22 +81,7 @@ const jsonLdSchema = JSON.stringify({
     "https://www.instagram.com/possumcreekpickers",
     "https://www.youtube.com/@PossumCreekPickers"
   ],
-  "event": [
-    {
-      "@type": "MusicEvent",
-      "name": "Possum Creek Pickers Live at Urban Stack",
-      "startDate": "2026-08-06T19:00:00-04:00",
-      "location": {
-        "@type": "Place",
-        "name": "Urban Stack",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Chattanooga",
-          "addressRegion": "TN"
-        }
-      }
-    }
-  ]
+  "event": publicShowEvents
 });
 ---
 
